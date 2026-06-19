@@ -1,0 +1,16 @@
+node_modules/
+electron/dist/
+renderer/dist/
+dist-installer/
+.env
+.env.local
+electron/generated/
+prisma/migrations/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+resources/ffmpeg/
+.DS_Store
+Thumbs.db
+*.log

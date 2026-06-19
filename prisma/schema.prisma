@@ -1,0 +1,132 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../electron/generated/client"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id           String        @id @default(cuid())
+  title        String
+  body         String        @default("")
+  hashtags     String        @default("[]")
+  mentions     String        @default("[]")
+  pageId       String?
+  page         Page?         @relation(fields: [pageId], references: [id])
+  status       String        @default("DRAFT")
+  scheduledAt  DateTime?
+  publishedAt  DateTime?
+  timezone     String        @default("Asia/Bangkok")
+  retryCount   Int           @default(0)
+  fbPostUrl    String?
+  shareToGroups Boolean      @default(false)
+  groupMessage  String?
+  mediaItems   PostMedia[]
+  groupShares  GroupShare[]
+  logs         ActivityLog[]
+  scheduleRule ScheduleRule?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Page {
+  id        String   @id @default(cuid())
+  name      String
+  fbPageId  String   @unique
+  fbUrl     String?
+  category  String?
+  isActive  Boolean  @default(true)
+  posts     Post[]
+  createdAt DateTime @default(now())
+}
+
+model Group {
+  id           String       @id @default(cuid())
+  name         String
+  fbGroupUrl   String       @unique
+  category     String?
+  notes        String?
+  lastSharedAt DateTime?
+  shares       GroupShare[]
+  createdAt    DateTime     @default(now())
+}
+
+model GroupShare {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  status    String   @default("PENDING")
+  message   String?
+  sharedAt  DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id           String       @id @default(cuid())
+  type         String
+  filename     String
+  originalName String
+  path         String
+  thumbnailPath String?
+  size         Int
+  mimeType     String
+  width        Int?
+  height       Int?
+  duration     Float?
+  tags         String       @default("[]")
+  folderId     String?
+  folder       MediaFolder? @relation(fields: [folderId], references: [id])
+  posts        PostMedia[]
+  createdAt    DateTime     @default(now())
+}
+
+model PostMedia {
+  id      String @id @default(cuid())
+  postId  String
+  post    Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  order   Int    @default(0)
+}
+
+model MediaFolder {
+  id       String        @id @default(cuid())
+  name     String
+  parentId String?
+  parent   MediaFolder?  @relation("FolderTree", fields: [parentId], references: [id])
+  children MediaFolder[] @relation("FolderTree")
+  media    Media[]
+  createdAt DateTime     @default(now())
+}
+
+model ScheduleRule {
+  id          String   @id @default(cuid())
+  postId      String   @unique
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  cronPattern String
+  nextRunAt   DateTime
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+  action    String
+  status    String
+  detail    String?
+  timestamp DateTime @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
