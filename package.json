@@ -58,6 +58,7 @@
     "@tiptap/starter-kit": "^2.10.3",
     "@types/unzipper": "^0.10.11",
     "archiver": "^7.0.1",
+    "archiver-utils": "^5.0.2",
     "axios": "^1.7.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -120,8 +121,6 @@
       "electron/generated/**/*",
       "renderer/dist/**/*",
       "prisma/schema.prisma",
-      "node_modules/.prisma/**/*",
-      "node_modules/@prisma/client/**/*",
       "package.json"
     ],
     "extraResources": [
@@ -148,9 +147,12 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Facebook Content Planner"
+      "shortcutName": "Facebook Content Planner",
+      "deleteAppDataOnUninstall": false,
+      "include": "resources/installer.nsh"
     },
     "asar": true,
     "asarUnpack": [
